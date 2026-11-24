@@ -1,6 +1,6 @@
 """Deli-Mart storefront Flask API (no payment processing).
 
-Requires the companion setup.sql, a configured .env, and your Aiven ca.pem.
+Requires a configured database, environment variables, and a CA certificate.
 Existing tables: products, inventory, categories, customers, orders, orderdetails.
 The customers table must have CustomerID and supported customer identity columns.
 """
@@ -165,7 +165,7 @@ def product_details(product_id):
         conn.close()
 
 
-# REGISTRATION: map fields to your confirmed customers table schema.
+# REGISTRATION: Customer schema field mapping.
 # Customers have CustomerID, FirstName, LastName, Email and optional contact fields.
 def insert_customer(cur, email, data):
     cur.execute('SHOW COLUMNS FROM customers')
