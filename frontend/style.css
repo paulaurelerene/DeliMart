@@ -1,0 +1,433 @@
+
+.home-page,
+.products-page {
+    --dark-green: #062d23;
+    --green: #08915b;
+    --mint: #eaf5ee;
+    --white: #ffffff;
+
+    margin: 0;
+    background: var(--mint);
+    font-family: Arial, Helvetica, sans-serif;
+    color: #16352a;
+}
+
+.home-page *,
+.products-page * {
+    box-sizing: border-box;
+}
+
+.home-page .site-header,
+.products-page .site-header {
+    padding: 0;
+    background: var(--dark-green);
+}
+
+.top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 24px 4%;
+}
+
+.logo img {
+    display: block;
+    width: 280px;
+    max-width: 100%;
+    height: auto;
+}
+
+.top-header .search {
+    display: flex;
+    flex: 1;
+    max-width: 450px;
+    margin-left: auto;
+    padding: 0;
+}
+
+.top-header .search input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 25px 0 0 25px;
+    font-size: 16px;
+    background: white;
+}
+
+.top-header .search button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 0 25px 25px 0;
+    background: var(--green);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-actions .dropbtn,
+.header-actions .cart {
+    display: inline-block;
+    background: transparent;
+    color: white;
+    padding: 12px 20px;
+    border: 1px solid #a7c8b4;
+    border-radius: 25px;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.header-actions .dropbtn:hover,
+.header-actions .cart:hover {
+    background: var(--green);
+}
+
+.header-actions .dropdown {
+    background: white;
+    border-radius: 8px;
+    min-width: 150px;
+    margin-top: 8px;
+    z-index: 1000;
+}
+
+.header-actions .dropdown a {
+    color: var(--dark-green);
+    font-size: 15px;
+    padding: 14px;
+}
+
+.header-actions .dropdown a:hover {
+    background: var(--mint);
+}
+
+.navbar .nav-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 8px 4%;
+    margin: 0;
+    background: #07543e;
+    list-style: none;
+}
+
+.navbar .nav-links a {
+    display: block;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.navbar .nav-links a:hover,
+.navbar .nav-links a.active {
+    background: var(--green);
+}
+
+.home-page .hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 650px;
+    padding: 80px 9% 120px;
+    overflow: hidden;
+
+    background-color: var(--dark-green);
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(6, 45, 35, 0.98) 0%,
+            rgba(6, 45, 35, 0.85) 35%,
+            rgba(6, 45, 35, 0.05) 100%
+        ),
+        url("grocery-banner.png");
+
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+    color: white;
+    animation: fade-in 0.8s ease-out;
+}
+
+.hero-content h1 {
+    margin: 0 0 28px;
+    font-size: clamp(42px, 6vw, 85px);
+    line-height: 1.1;
+    font-weight: 800;
+}
+
+.hero-content h1 span {
+    display: block;
+    color: #10c88d;
+    font-size: clamp(65px, 9vw, 130px);
+    font-style: italic;
+}
+
+.hero-content p {
+    max-width: 520px;
+    margin-bottom: 32px;
+    font-size: 22px;
+    line-height: 1.6;
+}
+
+.shop-button {
+    display: inline-block;
+    padding: 17px 42px;
+    background: var(--green);
+    color: white;
+    border-radius: 35px;
+    font-size: 20px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.shop-button:hover {
+    background: #067649;
+    transform: translateY(-3px);
+}
+
+.hero-wave {
+    position: absolute;
+    bottom: -65px;
+    left: -5%;
+    width: 110%;
+    height: 125px;
+    background: var(--mint);
+    border-top: 14px solid #73c879;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-3deg);
+}
+
+.products-banner {
+    min-height: 250px;
+    display: flex;
+    align-items: center;
+    padding: 40px 6%;
+
+    background-color: var(--dark-green);
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(6, 45, 35, 0.95),
+            rgba(6, 45, 35, 0.2)
+        ),
+        url("grocery-banner.png");
+
+    background-position: center;
+    background-size: cover;
+    color: white;
+}
+
+.banner-content h1 {
+    margin: 0 0 15px;
+    font-size: clamp(36px, 5vw, 60px);
+}
+
+.banner-content h1 span {
+    color: #79d675;
+}
+
+.banner-content p {
+    max-width: 500px;
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.products-section {
+    padding: 35px 4% 60px;
+    min-height: 400px;
+}
+
+.category-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.products-page .btn {
+    padding: 13px 22px;
+    background: white;
+    color: var(--dark-green);
+    border: 1px solid #c7dfce;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.products-page .btn:hover,
+.products-page .btn.active {
+    background: var(--green);
+    color: white;
+}
+
+.products-page .product-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    overflow: visible;
+}
+
+.products-page .filterDiv {
+    display: none;
+    float: none;
+    width: auto;
+    min-height: 115px;
+    margin: 0;
+    padding: 25px;
+    background: white;
+    color: var(--dark-green);
+    border: 1px solid #dce9df;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transition: transform 0.2s;
+}
+
+.products-page .filterDiv.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.products-page .filterDiv:hover {
+    transform: translateY(-4px);
+}
+
+.home-page .about-section {
+    padding: 40px 6%;
+    text-align: center;
+}
+
+.home-page .about-section h2,
+.home-page .contact-section h2 {
+    font-size: 28px;
+}
+
+.home-page .site-footer,
+.products-page .site-footer {
+    position: static;
+    padding: 30px 6%;
+    background: var(--dark-green);
+    color: white;
+    text-align: center;
+}
+
+.footer-bottom {
+    font-size: 14px;
+    color: #c7dfce;
+}
+
+.home-page button:focus-visible,
+.products-page button:focus-visible,
+.home-page a:focus-visible,
+.products-page a:focus-visible {
+    outline: 3px solid #e6b94f;
+    outline-offset: 3px;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .top-header {
+        flex-direction: column;
+        padding: 20px;
+    }
+
+    .logo img {
+        width: 240px;
+    }
+
+    .top-header .search {
+        width: 100%;
+        margin: 0;
+    }
+
+    .navbar .nav-links {
+        gap: 4px;
+    }
+
+    .navbar .nav-links a {
+        padding: 10px 14px;
+        font-size: 15px;
+    }
+
+    .home-page .hero {
+        min-height: 500px;
+        padding: 60px 6% 100px;
+        background-position: 65% center;
+    }
+
+    .hero-content p {
+        font-size: 17px;
+    }
+
+    .category-buttons {
+        gap: 8px;
+    }
+
+    .products-page .btn {
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    .products-page .product-grid {
+        grid-template-columns:
+            repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+    }
+
+    .products-page .filterDiv {
+        font-size: 15px;
+        padding: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-content {
+        animation: none;
+    }
+
+    .shop-button,
+    .products-page .filterDiv {
+        transition: none;
+    }
+}
