@@ -117,8 +117,8 @@ DeliMart/
 │
 ├── docs/
 │   └── screenshots/
-│       ├── homepage.png
-│       └── products.png
+│       ├── homepage.jpeg
+│       └── products.jpeg
 │
 ├── .gitignore
 └── README.md
