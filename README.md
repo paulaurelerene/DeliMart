@@ -188,4 +188,51 @@ Payment processing is not implemented. Shipping fees and taxes are excluded from
 
 ## Acknowledgments
 
-Developed as a collaborative capstone project at Valencia College.
+
+## Development Team & Contributions
+
+DeliMart was developed collaboratively by a team of four students as part of the Computer Programming and Analysis capstone project at Valencia College.
+
+### Backend & Database Development
+**Paul Aurele Rene & Maddisan Harris**
+
+- MySQL database design and implementation
+- Entity relationship modeling
+- Python Flask REST API development
+- Backend and database integration
+- Customer authentication and session management
+- Shopping cart and order processing
+- Cloud database integration through Aiven
+- API deployment through Render
+
+### Frontend Development & Website Design
+**Damani Santiago & Remington Clyatt Woods**
+
+- Supermarket website frontend development
+- Website design and visual appearance
+- User interface development
+- Website layout and styling
+- Frontend functionality
+- User experience design
+
+### GitHub Repository Management
+**Paul Aurele Rene**
+
+- GitHub repository creation and management
+- Source code organization
+- Version control
+- Project repository structure
+- Project portfolio preparation
+
+### Project Presentation & Technical Documentation
+**Maddisan Harris**
+
+- Technical project documentation
+- Project presentation preparation
+- Led and delivered the capstone presentation
+- Presented the project objectives, architecture, features, and functionality
+
+
+
+
+
