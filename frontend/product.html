@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DeliMart | Products</title>
+
+    <meta name="description"
+          content="Browse the DeliMart grocery product catalog.">
+
+    <meta name="theme-color" content="#064E3B">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="products-page">
+
+    <header class="site-header">
+
+        <div class="top-header">
+
+            <a href="index.html" class="logo">
+                <img src="D-M-removebg-preview.png"
+                     alt="Deli-Mart Logo">
+            </a>
+
+            <div class="search">
+                <input type="search"
+                       placeholder="Search..."
+                       aria-label="Search products">
+
+                <button type="button">Search</button>
+            </div>
+
+            <div class="header-actions">
+
+                <div class="list">
+
+                    <button type="button"
+                            class="dropbtn"
+                            onclick="list_function2()">
+                        Profile &#9662;
+                    </button>
+
+                    <div id="drop2" class="dropdown">
+                        <a href="account.html">Account</a>
+                        <a>Purchases</a>
+                    </div>
+
+                </div>
+
+                <a href="cart.html" class="cart">Cart</a>
+
+            </div>
+
+        </div>
+
+        <nav class="navbar">
+
+            <ul class="nav-links">
+
+                <li><a href="index.html">Home</a></li>
+
+                <li><a href="index.html#about">About</a></li>
+
+                <li><a href="index.html#contact">Contact</a></li>
+
+                <li>
+                    <a href="products.html"
+                       class="active"
+                       aria-current="page">Products</a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+    <main>
+
+        <section class="products-banner">
+
+            <div class="banner-content">
+
+                <h1>Our <span>Products</span></h1>
+
+                <p>
+                    Browse our wide selection of grocery
+                    items for your everyday needs.
+                </p>
+
+            </div>
+
+        </section>
+
+        <section id="products" class="products-section">
+
+            <div class="category-buttons">
+
+                <button class="btn active"
+                        onclick="filterSelection('all')">
+                    Show All
+                </button>
+
+                <button class="btn"
+                        onclick="filterSelection('beverages')">
+                    Beverages
+                </button>
+
+                <button class="btn"
+                        onclick="filterSelection('snacks')">
+                    Snacks
+                </button>
+
+                <button class="btn"
+                        onclick="filterSelection('dairy')">
+                    Dairy
+                </button>
+
+                <button class="btn"
+                        onclick="filterSelection('bakery')">
+                    Bakery
+                </button>
+
+                <button class="btn"
+                        onclick="filterSelection('frozen_foods')">
+                    Frozen Foods
+                </button>
+
+                <button class="btn"
+                        onclick="filterSelection('fruits_and_vegetables')">
+                    Fruits &amp; Vegetables
+                </button>
+
+                <button class="btn"
+                        onclick="filterSelection('meat')">
+                    Meat
+                </button>
+
+            </div>
+
+            <div class="container product-grid"
+                 id="data-container">
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+
+        <div class="footer-bottom">
+            <p>&copy; 2026 DeliMart.</p>
+        </div>
+
+    </footer>
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
