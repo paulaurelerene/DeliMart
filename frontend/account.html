@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeliMart | Account</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <div id="top-header">
+        <div id="logo">
+            <img alt="Deli-Mart Logo"
+                 height="101"
+                 width="480"
+                 src="D-M-removebg-preview.png">
+        </div>
+    </div>
+</header>
+
+<nav>
+    <ul>
+        <li>
+            <a href="index.html">Home</a>
+        </li>
+
+        <li>
+            <a href="index.html#about">About</a>
+        </li>
+
+        <li>
+            <a href="index.html#contact">Contact</a>
+        </li>
+
+        <li>
+            <a href="products.html">Products</a>
+        </li>
+
+        <li class="search">
+            <label>
+                <input type="text" placeholder="Search...">
+                <button type="button">Search</button>
+            </label>
+        </li>
+
+        <li class="profile">
+            <div class="list">
+                <a onclick="list_function2()" class="dropbtn">
+                    Profile
+                </a>
+
+                <div id="drop2" class="dropdown">
+                    <a href="account.html">Account</a>
+                    <a>Purchases</a>
+                </div>
+            </div>
+        </li>
+
+        <li class="cart">
+            <a href="cart.html">Cart</a>
+        </li>
+    </ul>
+</nav>
+
+<form id="registration">
+    <div>
+        <h1>Register</h1>
+
+        <p>Please fill in this form to create an account.</p>
+
+        <hr>
+
+        <label>
+            <b>Email:</b>
+            <input type="email"
+                   id="email"
+                   placeholder="Enter Email"
+                   required>
+        </label>
+
+        <label>
+            <b>Username:</b>
+            <input type="text"
+                   id="username"
+                   placeholder="Enter Username"
+                   required>
+        </label>
+
+        <label>
+            <b>Password:</b>
+            <input type="password"
+                   id="password"
+                   placeholder="Enter Password"
+                   required>
+        </label>
+
+        <hr>
+
+        <p>By creating an account you agree to our Terms &amp; Privacy.</p>
+
+        <button type="submit" class="register">
+            Register
+        </button>
+    </div>
+</form>
+
+<form>
+    <div id="signin">
+
+        <p>
+            Already have an account?
+            <button type="button" onclick="openform()">
+                Sign In
+            </button>
+        </p>
+
+        <div class="popup" id="form">
+
+            <h1>Login</h1>
+
+            <label>
+                <b>Username:</b>
+                <input type="text"
+                       name="username"
+                       placeholder="Enter Username">
+            </label>
+
+            <label>
+                <b>Password:</b>
+                <input type="password"
+                       name="password"
+                       placeholder="Enter Password">
+            </label>
+
+            <button type="button" class="login">
+                Login
+            </button>
+
+            <button type="button"
+                    class="cancel"
+                    onclick="closeform()">
+                Close
+            </button>
+
+        </div>
+    </div>
+</form>
+
+<script src="app.js"></script>
+
+</body>
+</html>
