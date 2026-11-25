@@ -38,11 +38,11 @@ relational database.
 
 ### Homepage
 
-![DeliMart Homepage](docs/screenshots/homepage.png)
+![DeliMart Homepage](docs/screenshots/homepage.jpeg)
 
 ### Product Catalog
 
-![DeliMart Product Catalog](docs/screenshots/products.png)
+![DeliMart Product Catalog](docs/screenshots/products.jpeg)
 
 ## Project Objectives
 
