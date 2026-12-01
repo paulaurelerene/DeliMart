@@ -270,28 +270,90 @@ def logout():
         conn.close()
 
 
+PROFILE_COLUMNS = {
+    'first_name': ('FirstName', 50, True),
+    'last_name': ('LastName', 50, True),
+    'email': ('Email', 150, True),
+    'phone': ('Phone', 20, False),
+    'address': ('Address', 255, False),
+    'city': ('City', 100, False),
+    'state': ('State', 50, False),
+    'zip': ('ZipCode', 10, False),
+}
+
+
+def read_customer_profile(cur, customer_id):
+    cur.execute('''SELECT c.CustomerID, c.FirstName, c.LastName,
+                         a.Email AS Email, c.Phone, c.Address, c.City,
+                         c.State, c.ZipCode, c.CreatedAt
+                  FROM customers c JOIN shop_accounts a
+                    ON a.CustomerID = c.CustomerID
+                  WHERE c.CustomerID=%s''', (customer_id,))
+    return cur.fetchone()
+
+
 @app.get('/api/me')
 @authenticated
 def profile():
-    # Use account metadata without assuming column names in the existing customers table.
-    return reply({'CustomerID': g.customer['CustomerID'], 'Email': g.customer['Email']})
+    conn = db_connect()
+    try:
+        cur = conn.cursor(dictionary=True)
+        customer = read_customer_profile(cur, g.customer['CustomerID'])
+        return reply(customer) if customer else reply({'error': 'Profile not found'}, 404)
+    finally:
+        conn.close()
 
 
 @app.patch('/api/me')
 @authenticated
 def update_profile():
     data = require_json()
-    # Email is maintained in shop_accounts; do not modify unknown customers schema.
-    email = str(data.get('email', '')).strip().lower()
-    if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
-        raise ValueError('Valid email is required')
+    changes = {}
+    for key, (column, limit, required) in PROFILE_COLUMNS.items():
+        if key not in data:
+            continue
+        value = data[key]
+        if not isinstance(value, str):
+            raise ValueError(f'Invalid {key}')
+        value = value.strip()
+        if len(value) > limit or (required and not value):
+            raise ValueError(f'Invalid {key}: maximum {limit} characters')
+        if key == 'email':
+            value = value.lower()
+            if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', value):
+                raise ValueError('Valid email is required')
+        changes[column] = value or None
+    if not changes:
+        raise ValueError('No profile fields supplied')
+    customer_id = g.customer['CustomerID']
     conn = db_connect()
     try:
-        cur = conn.cursor()
-        cur.execute('UPDATE shop_accounts SET Email=%s WHERE CustomerID=%s',
-                    (email, g.customer['CustomerID']))
+        cur = conn.cursor(dictionary=True)
+        cur.execute('SELECT Email,PasswordHash FROM shop_accounts WHERE CustomerID=%s FOR UPDATE',
+                    (customer_id,))
+        account = cur.fetchone()
+        if not account:
+            return reply({'error': 'Profile not found'}, 404)
+        email = changes.get('Email', account['Email'])
+        if email != account['Email']:
+            password = data.get('current_password')
+            if not isinstance(password, str) or len(password) > 128 or not check_password_hash(account['PasswordHash'], password):
+                return reply({'error': 'Enter your current password to change your email.'}, 400)
+            cur.execute('UPDATE shop_accounts SET Email=%s WHERE CustomerID=%s', (email, customer_id))
+            # Revoke other sessions after a change to the login identifier.
+            cur.execute('DELETE FROM shop_sessions WHERE CustomerID=%s AND TokenHash<>%s',
+                        (customer_id, token_hash(request.headers['Authorization'][7:])))
+        assignments = ', '.join(f'`{column}`=%s' for column in changes)
+        cur.execute(f'UPDATE customers SET {assignments} WHERE CustomerID=%s',
+                    (*changes.values(), customer_id))
+        customer = read_customer_profile(cur, customer_id)
         conn.commit()
-        return reply({'CustomerID': g.customer['CustomerID'], 'Email': email})
+        return reply(customer)
+    except mysql.connector.Error as error:
+        conn.rollback()
+        if error.errno == 1062:
+            return reply({'error': 'This email is already in use.'}, 409)
+        raise
     except Exception:
         conn.rollback()
         raise
@@ -483,6 +545,84 @@ def my_order_details(order_id):
 
 # Existing employee dashboard: protect it from public customer access.
 # Do not expose admin inventory, all-orders, or customer data routes without role checks.
+
+# Client-side cart order submission
+@app.post('/api/orders/client-cart')
+@authenticated
+def place_client_cart_order():
+    data = require_json()
+    address = data.get('ShippingAddress')
+    items = data.get('items')
+    if not isinstance(address, str) or not address.strip() or len(address.strip()) > 255:
+        raise ValueError('ShippingAddress is required (maximum 255 characters)')
+    if not isinstance(items, list) or not 1 <= len(items) <= 250:
+        raise ValueError('A nonempty cart with at most 250 products is required')
+
+    requested = {}
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError('Invalid cart item')
+        product_id = item.get('ProductID')
+        quantity = item.get('Quantity')
+        cents = item.get('PriceCents')
+        if type(product_id) is not int or not 1 <= product_id <= 2147483647:
+            raise ValueError('Invalid ProductID')
+        if type(quantity) is not int or not 1 <= quantity <= 2147483647:
+            raise ValueError('Invalid quantity')
+        if type(cents) is not int or not 0 <= cents <= 9999999999:
+            raise ValueError('Invalid expected price')
+        if product_id in requested:
+            raise ValueError('Duplicate product in cart')
+        requested[product_id] = (quantity, cents)
+
+    conn = db_connect()
+    try:
+        cur = conn.cursor(dictionary=True)
+        verified = []
+        total = Decimal('0.00')
+        for product_id, (quantity, cents) in sorted(requested.items()):
+            cur.execute('''SELECT p.ProductName, p.Price, p.IsActive, i.Quantity
+                           FROM products p JOIN inventory i ON i.ProductID = p.ProductID
+                           WHERE p.ProductID = %s FOR UPDATE''', (product_id,))
+            product = cur.fetchone()
+            if not product or not product['IsActive'] or product['Quantity'] < quantity:
+                conn.rollback()
+                return reply({'error': f'Product {product_id} is unavailable or has insufficient stock.'}, 409)
+            price = product['Price']
+            if price * 100 != cents:
+                conn.rollback()
+                return reply({'error': f'Price changed for {product["ProductName"]}.'}, 409)
+            subtotal = price * quantity
+            total += subtotal
+            if total > Decimal('99999999.99'):
+                raise ValueError('Order total exceeds the supported limit')
+            verified.append((product_id, quantity, price, subtotal))
+
+        cur.execute('''INSERT INTO orders
+                       (CustomerID, TotalAmount, Status, OrderType, ShippingAddress)
+                       VALUES (%s, %s, %s, %s, %s)''',
+                    (g.customer['CustomerID'], total, 'Pending', 'Online', address.strip()))
+        order_id = cur.lastrowid
+        for product_id, quantity, price, subtotal in verified:
+            cur.execute('''INSERT INTO orderdetails
+                           (OrderID, ProductID, Quantity, UnitPrice, Subtotal)
+                           VALUES (%s, %s, %s, %s, %s)''',
+                        (order_id, product_id, quantity, price, subtotal))
+            cur.execute('''UPDATE inventory SET Quantity = Quantity - %s
+                           WHERE ProductID = %s AND Quantity >= %s''',
+                        (quantity, product_id, quantity))
+            if cur.rowcount != 1:
+                conn.rollback()
+                return reply({'error': 'Inventory changed. Review the cart again.'}, 409)
+        conn.commit()
+        return reply({'OrderID': order_id, 'Status': 'Pending', 'TotalAmount': total,
+                      'message': 'Order placed. No payment collected.'}, 201)
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
 
 if __name__ == '__main__':
     print(app.url_map)
