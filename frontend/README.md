@@ -1,30 +1,8 @@
-
 # DeliMart — Frontend
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![JSON](https://img.shields.io/badge/JSON-292929?style=for-the-badge&logo=json&logoColor=white)
 
 ## Overview
 
-The DeliMart frontend provides a web-based supermarket
-interface for browsing grocery products, filtering product
-categories, and registering customer accounts.
-
-The interface is developed using HTML5, CSS3, and vanilla
-JavaScript and communicates with a Flask REST API connected
-to a cloud-hosted MySQL database.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| HTML5 | Website structure |
-| CSS3 | Styling, animations, and responsive layouts |
-| JavaScript | Frontend logic and API communication |
-| JSON | Data exchange between frontend and backend |
-| Fetch API | HTTP requests |
+The storefront uses HTML5, CSS3, vanilla JavaScript, JSON and the Fetch API. It provides a product catalog, separate registration and login screens, a signed-in account dashboard, a locally managed shopping cart and checkout. The Flask API runs on Render and connects to Aiven MySQL.
 
 ## Directory Structure
 
@@ -36,163 +14,103 @@ frontend/
 ├── cart.html
 ├── style.css
 ├── app.js
+├── shopping.js
+├── account.js
 ├── D-M-removebg-preview.png
 ├── grocery-banner.png
+├── images/products/
+│   ├── apples.jpg
+│   ├── bananas.jpg
+│   ├── orange-juice.jpg
+│   ├── white-bread.jpg
+│   └── whole-milk.jpg
 └── README.md
 ```
 
-## Website Pages
+## Pages and Scripts
 
-| Page | Description |
+| File | Responsibility |
 |---|---|
-| index.html | Homepage and welcome banner |
-| products.html | Product catalog and category filters |
-| account.html | Customer registration and login interface |
-| cart.html | Billing and checkout interface |
+| `index.html` | Homepage, navigation and welcome banner |
+| `products.html` | Product photos, prices, stock, category filters and Add to Cart |
+| `account.html` | Registration, login, profile dashboard and purchase history |
+| `cart.html` | Cart items, quantities, totals, checkout review and shipping address |
+| `style.css` | Shared green visual theme and responsive layouts |
+| `app.js` | Catalog retrieval, image mapping, category filtering, registration and login |
+| `shopping.js` | Catalog caching, quantity limits, local cart and final checkout |
+| `account.js` | Profile display/editing, order history/details and sign-out |
 
-## Features
+Scripts are loaded in the order `shopping.js`, `app.js`, `account.js`. Preserve this order and the existing logo, banner and product assets.
 
-- Dedicated supermarket homepage
-- Separate product catalog page
-- Responsive homepage and product catalog layouts
-- Dynamic product fetching
-- Product category filtering
-- Customer registration interface
-- Profile dropdown navigation
-- Original DeliMart branding
+## Shopping Flow
 
-## Product Categories
+1. The customer signs in with email and password. The API returns a bearer token and the frontend retrieves the catalog.
+2. Product names, prices, photos and stock are rendered from catalog data. Photos use `ImageURL` when available and local SKU-based fallbacks otherwise.
+3. Additions, quantity changes, removals, and subtotal calculations run locally. Quantity is limited by the cached inventory snapshot. Out-of-stock products cannot be added.
+4. Review Checkout displays a shipping address field; the button changes to Place Order. No Reset Preview button or payment form is present.
+5. Final submission sends the complete cart to the API. The server validates current inventory and expected prices before creating a pending order. Success clears the local cart and invalidates the cached catalog; a 409 conflict refreshes inventory and requires review.
 
-- Beverages
-- Snacks
-- Dairy
-- Bakery
-- Frozen Foods
-- Fruits and Vegetables
-- Meat
+The browser does not send a database request on each cart modification. Stock shown in the browser is not a reservation.
+
+## Session Storage
+
+| Key | Purpose |
+|---|---|
+| `delimart_token` | Current bearer token |
+| `delimart_catalog` | Cached product catalog and stock snapshot |
+| `delimart_local_cart` | Product IDs mapped to quantities |
+| `delimart_order_uncertain` | Marker for an unconfirmed order submission |
+
+Session storage is scoped to the browser origin and tab session. It is not a durable shopping-cart database. New login resets the catalog and cart; sign-out clears the main token, catalog and cart keys. The uncertain-order marker currently stores a token and is not cleared by the main session cleanup; remove or replace it with a noncredential marker as part of the final security review. Logout attempts server-side session revocation; if unreachable, browser sign-out still occurs with a warning. Do not copy tokens or sensitive information into screenshots or logs.
+
+## Account Management
+
+Registration collects first and last name, email, phone, street address, city, state, ZIP code, password and confirmation. The signed-in dashboard loads the customer's own profile, supports editing contact and address information, and displays purchase history and individual order details. Email changes require the current password. Sign-out is available through the profile menu and account dashboard.
 
 ## API Integration
 
-The frontend communicates with the deployed Flask REST API
-using JavaScript's Fetch API.
-
-### API Base URL
-
-```text
-https://deli-mart-api.onrender.com
-```
-
-### Implemented API Integrations
+Base URL: `https://deli-mart-api.onrender.com`
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | /api/products | Retrieve product catalog |
-| POST | /api/auth/register | Register customer accounts |
+| GET | `/api/products` | Product catalog and stock snapshot |
+| POST | `/api/auth/register` | Customer registration |
+| POST | `/api/auth/login` | Sign in |
+| POST | `/api/auth/logout` | Revoke session |
+| GET | `/api/me` | Load profile |
+| PATCH | `/api/me` | Save profile edits |
+| GET | `/api/my/orders` | Purchase history |
+| GET | `/api/my/orders/{order_id}` | Order details |
+| POST | `/api/orders/client-cart` | Submit full cart |
 
-Category filtering is handled through JavaScript using
-the retrieved product data.
+See [API documentation](../api/README.md) for payloads and response behavior.
 
-Additional API documentation is available in the
-[Backend README](../api/README.md).
+## Run Locally
 
-## Local Setup
-
-### Prerequisites
-
-- Modern web browser
-- Python 3 or a local development server
-- Internet connection for the deployed API
-
-### Run the Frontend
-
-Navigate to the frontend directory:
+From the project root:
 
 ```bash
 cd frontend
+python -m http.server 5500
 ```
 
-Start a local HTTP server:
+Open `http://localhost:5500/` in a modern browser. Direct `file://` access is unsuitable for the current API CORS configuration. If using a different port or hostname, add that exact origin to the backend configuration. A public frontend deployment is not required.
 
-```bash
-python -m http.server 8000
-```
+## Catalog Compatibility
 
-Open the following address in a web browser:
+The current frontend category mapping follows the hosted dataset: 1 Beverages, 2 Snacks, 3 Dairy, 4 Bakery, 5 Frozen Foods, 6 Fruits and Vegetables, 7 Meat. Local image fallbacks use `PROD-001` through `PROD-005`. The repository's sample seed data uses different IDs and `DM-` SKUs; align the mappings or sample data before testing against a freshly seeded local database. Products without matching photographs display an image-unavailable fallback.
 
-```text
-http://localhost:8000
-```
+## Testing and Limitations
 
-The deployed API must be available and configured to allow
-requests from the frontend origin.
+The cart update was reported working in local use. The latest account and order integrations still require live verification. Test registration, login, account isolation, profile persistence, sign-out, inventory limits, stock conflicts, order history, and final order/inventory changes. Responsive styling is included, but full device testing remains pending. Header search is not connected; About and Contact are placeholders. No online payment, shipping fee or tax calculation is implemented. Uncertain order responses must be checked in order history before retrying.
 
-## Security
+## Development Contributions and Credits
 
-- Sensitive password logging has been removed.
-- Registration requests use HTTPS and JSON.
-- Database credentials are not stored in frontend files.
-- Payment input fields are disabled.
-- Database operations and authentication are handled
-  by the backend.
-
-## Implementation Status
-
-- [x] Homepage design
-- [x] Dedicated product catalog page
-- [x] Responsive homepage and product catalog styling
-- [x] Product retrieval integration
-- [x] Product category filtering
-- [x] Customer registration integration
-- [x] Profile dropdown
-- [ ] Product search integration
-- [ ] Customer login integration
-- [ ] Shopping cart integration
-- [ ] Checkout integration
-- [ ] Customer order history integration
-- [ ] End-to-end website testing
-
-## Limitations
-
-The frontend preserves the original capstone functionality.
-
-Search, login, shopping cart management, checkout,
-and order history are not connected to the backend.
-
-The About and Contact sections remain placeholders.
-
-Product information is currently displayed as text-based
-cards containing product names and prices.
-
-Payment processing is not implemented.
-
-## Development Contributions
-
-### Original Frontend Development and Website Design
-
-- Damani Santiago
-- Remington Clyatt Woods
-
-
-## Academic Project
-
-- Institution: Valencia College
-- Program: Computer Programming and Analysis
-- Project: DeliMart Supermarket E-Commerce Website
-- Project Type: Collaborative Capstone
-
-## Credits
-
-The original DeliMart logo and branding are retained
-from the capstone project.
-
-The original stylesheet includes HTML5 Boilerplate
-components distributed under the MIT License.
-
-The grocery banner is an AI-generated visual asset.
+Original frontend development and website design: Damani Santiago and Remington Clyatt Woods, collaboratively. Post-capstone portfolio consolidation and frontend refinements: Paul Aurele Rene. Original logo and branding are retained. Earlier frontend styling incorporated HTML5 Boilerplate (MIT). The grocery banner is AI-generated; product photographs are local assets with source/license verification pending before public release.
 
 ## Related Documentation
 
-- [Main Project README](../README.md)
-- [Backend Documentation](../api/README.md)
-- [Database Documentation](../database/README.md)
-
+- [Main project](../README.md)
+- [Backend](../api/README.md)
+- [Database](../database/README.md)
+- [Screenshots](../docs/README.md)
