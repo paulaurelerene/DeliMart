@@ -1,228 +1,162 @@
-
 # DeliMart REST API
 
 ## Overview
 
-The DeliMart REST API provides backend services for a supermarket e-commerce website. It handles product browsing, customer authentication, shopping carts, inventory validation, checkout, and order processing.
+Python/Flask backend for the DeliMart supermarket storefront. The API connects to Aiven MySQL using MySQL Connector/Python with TLS verification. Flask-CORS controls permitted frontend origins; Gunicorn serves the Render deployment.
 
-## Technology Stack
-
-- Python
-- Flask
-- Flask-CORS
-- MySQL
-- MySQL Connector/Python
-- Python-dotenv
-- Gunicorn
-- Aiven Cloud
-- Render
-
-## Features
-
-- RESTful API architecture
-- Product search and category filtering
-- Customer registration and authentication
-- Password hashing
-- Bearer token authentication
-- Server-side shopping cart
-- Inventory availability validation
-- Transaction-based order processing
-- Customer order history
-- Environment-based configuration
-- SSL database connection
-- Cross-Origin Resource Sharing (CORS)
-
-## Architecture
-
-```mermaid
-flowchart TD
-    A[Supermarket Website] -->|HTTP / JSON| B[Flask REST API]
-    B --> C[Authentication]
-    B --> D[Product Catalog]
-    B --> E[Shopping Cart]
-    B --> F[Order Processing]
-    C --> G[(MySQL Database)]
-    D --> G
-    E --> G
-    F --> G
-```
+Base URL: `https://deli-mart-api.onrender.com`
 
 ## API Endpoints
 
-### Public Endpoints
+The current application defines 18 endpoints. The browser-based cart uses the client-cart order route; original server-side cart routes remain available for compatibility.
 
-| Method | Endpoint | Description |
+| Method | Endpoint | Access / purpose |
 |---|---|---|
-| GET | `/` | API service status |
-| GET | `/api/categories` | Retrieve categories |
-| GET | `/api/products` | Retrieve active products |
-| GET | `/api/products/{product_id}` | Retrieve product details |
-| POST | `/api/auth/register` | Register a customer |
-| POST | `/api/auth/login` | Authenticate a customer |
-
-### Authentication and Profile
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/logout` | End customer session |
-| GET | `/api/me` | Retrieve customer profile |
-| PATCH | `/api/me` | Update account email |
-
-### Shopping Cart
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/cart` | Retrieve shopping cart |
-| POST | `/api/cart/items` | Add product to cart |
-| PATCH | `/api/cart/items/{product_id}` | Update product quantity |
-| DELETE | `/api/cart/items/{product_id}` | Remove product from cart |
-
-### Checkout and Orders
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/checkout/quote` | Calculate order total |
-| POST | `/api/orders` | Place an order |
-| GET | `/api/my/orders` | Retrieve customer orders |
-| GET | `/api/my/orders/{order_id}` | Retrieve order details |
+| GET | `/` | Public — API status |
+| GET | `/api/categories` | Public — categories |
+| GET | `/api/products` | Public — active products, prices and stock; optional `search` and `category` filters |
+| GET | `/api/products/{product_id}` | Public — product details |
+| POST | `/api/auth/register` | Public — create customer and login account |
+| POST | `/api/auth/login` | Public — authenticate and issue bearer token |
+| POST | `/api/auth/logout` | Authenticated — revoke current session |
+| GET | `/api/me` | Authenticated — retrieve own customer profile |
+| PATCH | `/api/me` | Authenticated — update own profile |
+| GET | `/api/cart` | Authenticated — legacy server-side cart |
+| POST | `/api/cart/items` | Authenticated — legacy cart addition |
+| PATCH | `/api/cart/items/{product_id}` | Authenticated — legacy quantity update |
+| DELETE | `/api/cart/items/{product_id}` | Authenticated — legacy item removal |
+| POST | `/api/checkout/quote` | Authenticated — legacy server-side cart quote |
+| POST | `/api/orders` | Authenticated — legacy server-side cart order |
+| POST | `/api/orders/client-cart` | Authenticated — validate and submit complete browser cart |
+| GET | `/api/my/orders` | Authenticated — own order history |
+| GET | `/api/my/orders/{order_id}` | Authenticated — own order details |
 
 ## Request Examples
 
-### Product Search
+Protected endpoints require `Authorization: Bearer ACCESS_TOKEN`. JSON requests use `Content-Type: application/json`. Examples are illustrative; never use real credentials in documentation.
+
+### Catalog
 
 ```http
 GET /api/products?search=milk
+GET /api/products?category=3
 ```
 
-### Category Filtering
+The catalog returns product IDs, names, category IDs, descriptions, prices, SKUs, brands, units, image URLs and available `Quantity`. The frontend caches this data after login. The list is limited to 250 active products.
 
-```http
-GET /api/products?category=2
-```
-
-### Customer Login
+### Registration — `POST /api/auth/register`
 
 ```json
 {
-  "email": "customer@example.com",
-  "password": "ExamplePassword123"
+  "first_name": "Alex",
+  "last_name": "Taylor",
+  "email": "alex@example.com",
+  "phone": "407-555-0100",
+  "address": "100 Example Street",
+  "city": "Orlando",
+  "state": "FL",
+  "zip": "32801",
+  "password": "ExamplePassword123",
+  "confirm_password": "ExamplePassword123"
 }
 ```
 
-### Authentication Header
+The backend creates linked `customers` and `shop_accounts` records; passwords are hashed. Password length is 12–128 characters. The registration UI requires all contact fields, while the database allows optional contact/address values. Customer ID and creation time are generated by the database.
 
-Protected endpoints require a valid Bearer token.
+### Login — `POST /api/auth/login`
 
-```http
-Authorization: Bearer ACCESS_TOKEN
+```json
+{"email": "alex@example.com", "password": "ExamplePassword123"}
 ```
 
-### Add Product to Cart
+Successful response contains `token`, `token_type` (`Bearer`) and `expires_in` (604800 seconds). Only the token hash is stored in `shop_sessions`. Logout uses `POST /api/auth/logout` to revoke the current session.
+
+### Profile — `GET /api/me` and `PATCH /api/me`
+
+GET returns `CustomerID`, `FirstName`, `LastName`, `Email`, `Phone`, `Address`, `City`, `State`, `ZipCode` and `CreatedAt`. PATCH accepts any of the editable lowercase keys from registration, excluding password and confirmation. Example:
+
+```json
+{"phone": "407-555-0101", "city": "Orlando", "zip": "32802"}
+```
+
+To change email, include `current_password` with the new `email`. The API updates both `customers` and `shop_accounts` in a transaction and revokes other sessions. It does not verify ownership of the new email. Identity is derived from the session; customers cannot select another customer's ID.
+
+### Browser cart checkout — `POST /api/orders/client-cart`
 
 ```json
 {
-  "ProductID": 1,
-  "Quantity": 2
+  "ShippingAddress": "100 Example Street, Orlando, FL 32801",
+  "items": [
+    {"ProductID": 3, "Quantity": 2, "PriceCents": 429}
+  ]
 }
 ```
 
-### Place Order
+`PriceCents` is the expected unit price in integer cents, not a trusted price. Product IDs must be unique and quantities positive integers; the cart must contain 1–250 distinct products. The shipping address is required (maximum 255 characters). The API reads and locks current product and inventory records, checks expected prices and stock, computes totals from database prices, inserts `orders` and `orderdetails`, and decrements inventory in one transaction. A stock or price conflict returns 409 and rolls back the transaction. A successful 201 response includes `OrderID`, `Status` (`Pending`), `TotalAmount` and `message`. No payment is collected.
 
-```json
-{
-  "ShippingAddress": "123 Example Street"
-}
-```
+### Legacy cart and orders
+
+`POST /api/cart/items` accepts `{"ProductID": 1, "Quantity": 2}`. `PATCH /api/cart/items/{product_id}` accepts `{"Quantity": 3}`. The legacy `POST /api/checkout/quote` and `POST /api/orders` read the server-side `shop_cart` table; the latter accepts `{"ShippingAddress": "100 Example Street"}`. These are not the routes used for each click in the current storefront.
+
+### Order history
+
+`GET /api/my/orders` returns the authenticated customer's orders. `GET /api/my/orders/{order_id}` returns an owned order and its item details. Pending orders are not proof of payment.
 
 ## Environment Variables
 
-| Variable | Description |
+| Variable | Purpose |
 |---|---|
-| DB_HOST | MySQL server hostname |
-| DB_PORT | MySQL server port |
-| DB_USER | Database username |
-| DB_PASSWORD | Database password |
-| DB_NAME | Database name |
-| DB_SSL_CA | SSL CA certificate path |
-| FRONTEND_ORIGINS | Allowed frontend origins |
-| FLASK_DEBUG | Flask debug configuration |
+| `DB_HOST` | Database host |
+| `DB_PORT` | Database port |
+| `DB_USER` | Database username |
+| `DB_PASSWORD` | Database password |
+| `DB_NAME` | Database name |
+| `DB_SSL_CA` | Path to trusted database CA certificate |
+| `FRONTEND_ORIGINS` | Comma-separated allowed HTTP/HTTPS origins |
+| `FLASK_DEBUG` | Set to `0` for deployed service |
 
-## Local Installation
+Do not commit `.env`, certificates containing private keys, credentials, tokens or customer exports. `FRONTEND_ORIGINS` must include the precise frontend origin, such as `http://localhost:5500`. CORS permits `Content-Type` and `Authorization` headers for configured origins.
 
-### Create a virtual environment
+## Local Setup
 
-```bash
-python -m venv venv
-```
-
-### Activate the environment on Windows
+From the repository root:
 
 ```bash
-venv\Scripts\activate
+cd api
+python -m venv .venv
 ```
 
-### Install dependencies
+Activate on Windows with `.venv\Scripts\activate`, or on macOS/Linux with `source .venv/bin/activate`. Then:
 
 ```bash
 pip install -r requirements.txt
-```
-
-### Database Configuration
-
-- Execute `database/schema.sql` from the project root using MySQL Workbench.
-- Optionally execute `database/seed.sql` on an empty development database.
-- Create a `.env` file based on `.env.example`.
-- Configure the database connection and CA certificate.
-
-### Start the API
-
-```bash
 python app.py
 ```
 
-Default development address:
+Before starting, create `.env` from `.env.example`, configure the database and CA certificate, and initialize a fresh development database using the [database instructions](../database/README.md). Local API address: `http://127.0.0.1:5000`. The supplied frontend points to the hosted API; update its API URLs consistently to test a local backend.
 
-```text
-http://127.0.0.1:5000
-```
+## Deployment on Render
+
+The portfolio repository is separate from the backend repository connected to Render. Copy the updated `app.py` to the connected backend repository, commit to the configured branch, and deploy the latest commit. Keep the working environment variables and certificate configuration. A typical WSGI start command from the API working directory is `gunicorn app:app`. Confirm that the deployment is live, check the root endpoint, and test authenticated flows with sample accounts. A successful root response does not verify database operations.
 
 ## HTTP Status Codes
 
-| Code | Description |
+| Code | Meaning |
 |---|---|
 | 200 | Successful request |
-| 201 | Resource created |
-| 400 | Invalid request |
-| 401 | Authentication required or invalid credentials |
-| 404 | Resource not found |
-| 409 | Account already registered |
-| 500 | Database operation failed |
+| 201 | Account, cart item or order created |
+| 400 | Invalid input |
+| 401 | Invalid credentials or missing/expired session |
+| 404 | Resource not found or not owned by the authenticated customer |
+| 409 | Duplicate account/email or client-cart stock/price conflict |
+| 500 | Database/server error |
 
-## Security
+## Security and Limitations
 
-- Hashed customer passwords
-- SHA-256 session token hashing
-- Seven-day session expiration
-- Parameterized SQL queries
-- Customer-specific data access
-- SSL certificate verification
-- Environment-based database credentials
-- Configurable CORS origins
+Parameterized queries, password hashing, hashed session tokens, TLS and ownership checks are implemented. The backend does not implement payment processing, shipping/tax calculation, email ownership verification, password recovery, or administrator storefront routes. Durable checkout idempotency is not implemented; verify order history before retrying after an uncertain response. The supplied code still requires live Render/Aiven tests and a production security review. The original server-side cart endpoints are retained; the browser cart must not be treated as authoritative for stock or pricing.
 
-## Deployment
+## Related Documentation
 
-The API is deployed through Render with a cloud-hosted MySQL database provided by Aiven.
-
-Production credentials are excluded from version control.
-
-## Limitations
-
-- Payment processing is not implemented.
-- Shipping fees and taxes are excluded from checkout totals.
-- Administrator endpoints are not included in the storefront API.
-
-## Project
-
-DeliMart - Supermarket E-Commerce Website
-
-Capstone Project | Valencia College
+- [Main project](../README.md)
+- [Frontend](../frontend/README.md)
+- [Database](../database/README.md)
