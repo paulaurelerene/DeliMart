@@ -1,3 +1,4 @@
+
 # DeliMart — Supermarket E-Commerce Website
 
 <p align="center">
@@ -21,53 +22,71 @@
 
 ## Project Overview
 
-DeliMart is a full-stack supermarket e-commerce website developed as a collaborative capstone project in the Computer Programming and Analysis program at Valencia College. The project demonstrates relational database design, REST API development, customer authentication, frontend integration and cloud deployment.
+DeliMart is a supermarket e-commerce website developed
+as a collaborative capstone project at Valencia College
+within the Computer Programming and Analysis program.
 
-The post-capstone portfolio version extends the original storefront with a responsive product catalog, customer account management and a client-side shopping cart. The frontend runs locally over HTTP and communicates with a Flask API hosted on Render and a MySQL database hosted on Aiven.
+The project demonstrates full-stack application development,
+relational database design, REST API development, frontend
+integration, and cloud-based deployment.
 
-## Features
-
-- Product catalog with real product photographs, prices, stock quantities and category filters.
-- Separate customer registration and sign-in forms, with customer contact and address information.
-- Personal account dashboard, profile editing, purchase history, order details and sign-out.
-- Cached product catalog and browser-based cart using `sessionStorage`.
-- Instant cart additions, quantity changes, removals and subtotal calculations without per-click API requests.
-- Quantity limits based on cached stock availability.
-- Checkout review with a shipping address and single-request final order submission.
-- Server-side price and stock validation, transactional order creation and inventory deduction.
+The application consists of a web-based supermarket
+interface, a Flask REST API, and a cloud-hosted MySQL
+relational database.
 
 ## Website Preview
 
-The following images are **historical previews** from the earlier project version, not current end-to-end test evidence. See [documentation and screenshot status](docs/README.md) for the current capture plan.
+### Homepage
 
-| Homepage design concept | Earlier product catalog |
-|---|---|
-| ![Homepage design concept](docs/screenshots/homepage.jpeg) | ![Earlier product catalog](docs/screenshots/products.jpeg) |
+![DeliMart Homepage](docs/screenshots/homepage.png)
+
+### Products Page
+
+![DeliMart Products](docs/screenshots/products.png)
+
+## Project Objectives
+
+- Design and implement a relational database.
+- Develop a RESTful backend API.
+- Integrate frontend and backend components.
+- Implement customer authentication and session management.
+- Support shopping cart and order management operations.
+- Deploy backend services using cloud infrastructure.
+- Demonstrate collaborative software development.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| HTML5, CSS3 | Page structure and responsive styling |
-| Vanilla JavaScript, Fetch API, JSON | Browser logic, caching and API communication |
-| Python, Flask, Flask-CORS | REST API and cross-origin configuration |
-| MySQL, MySQL Connector/Python | Relational data storage and SQL access |
-| Aiven | Managed MySQL database |
-| Render, Gunicorn | Backend hosting and production WSGI server |
-| Git, GitHub | Version control and collaboration |
+| HTML5 | Frontend structure |
+| CSS3 | Styling and responsive design |
+| JavaScript | Frontend logic and API communication |
+| JSON | Data exchange |
+| Python | Backend programming |
+| Flask | REST API framework |
+| MySQL | Relational database management |
+| Aiven | Cloud database hosting |
+| Render | Backend API deployment |
+| Gunicorn | Production WSGI server |
+| GitHub | Version control and project collaboration |
 
 ## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Customer browser] --> B[HTML CSS JavaScript]
-    B <--> C[Session storage: token, catalog, cart]
-    B <-->|HTTPS JSON: login, catalog, profile, orders| D[Flask API on Render]
-    D <-->|SQL over TLS| E[(MySQL on Aiven)]
-    C -->|Final cart submission| B
-```
+    A[Customer Web Browser]
+    B[HTML CSS JavaScript Frontend]
+    C[Flask REST API]
+    D[MySQL Database - Aiven]
 
-After login, the catalog and stock snapshot are retrieved and cached in the browser. Shopping operations use this snapshot locally; it is not an inventory reservation. The API validates the current price and available quantity at final submission, locks the relevant records, creates a pending order and deducts stock in one transaction. A conflict triggers inventory refresh and another customer review.
+    A <--> B
+    B <-->|HTTPS / JSON| C
+    C <-->|SQL / TLS| D
+
+    subgraph Render Cloud Hosting
+        C
+    end
+```
 
 ## Repository Structure
 
@@ -78,11 +97,13 @@ DeliMart/
 │   ├── requirements.txt
 │   ├── .env.example
 │   └── README.md
+│
 ├── database/
 │   ├── schema.sql
 │   ├── seed.sql
 │   ├── ERD.png
 │   └── README.md
+│
 ├── frontend/
 │   ├── index.html
 │   ├── products.html
@@ -90,90 +111,154 @@ DeliMart/
 │   ├── cart.html
 │   ├── style.css
 │   ├── app.js
-│   ├── shopping.js
-│   ├── account.js
 │   ├── D-M-removebg-preview.png
 │   ├── grocery-banner.png
-│   ├── images/products/
-│   │   ├── apples.jpg
-│   │   ├── bananas.jpg
-│   │   ├── orange-juice.jpg
-│   │   ├── white-bread.jpg
-│   │   └── whole-milk.jpg
 │   └── README.md
+│
 ├── docs/
-│   ├── README.md
 │   └── screenshots/
 │       ├── homepage.jpeg
 │       └── products.jpeg
+│
 ├── .gitignore
 └── README.md
 ```
 
 ## Database Design
 
-The database contains ten relational tables: `categories`, `products`, `inventory`, `customers`, `orders`, `orderdetails`, `users`, `shop_accounts`, `shop_cart` and `shop_sessions`. The current storefront uses browser storage for cart selections; `shop_cart` remains available for the original API routes.
+The MySQL database consists of ten relational tables
+supporting product catalog management, inventory,
+customer accounts, authentication, shopping carts,
+and order processing.
 
-![DeliMart database ERD](database/ERD.png)
+| Table | Purpose |
+|---|---|
+| categories | Product category management |
+| customers | Customer information |
+| inventory | Product inventory records |
+| orderdetails | Individual order items |
+| orders | Customer orders |
+| products | Product catalog |
+| shop_accounts | Storefront customer accounts |
+| shop_cart | Customer shopping cart records |
+| shop_sessions | Authentication sessions |
+| users | Internal user records |
 
-See [Database Documentation](database/README.md) for table descriptions, relationships and setup notes.
+### Entity Relationship Diagram
+
+![DeliMart Database ERD](database/ERD.png)
+
+Additional information is available in the
+[Database Documentation](database/README.md).
 
 ## REST API
 
-Base URL: `https://deli-mart-api.onrender.com`
+The backend is developed using Python and Flask
+and is deployed through Render.
 
-The updated backend defines 18 application endpoints (excluding Flask's automatic routes). Protected operations use a bearer token and derive customer identity from the authenticated session, not from a customer ID submitted by the browser.
+### API Base URL
 
-| Method | Endpoint | Access / purpose |
+https://deli-mart-api.onrender.com
+
+### API Endpoints
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | Public — API status |
-| GET | `/api/categories` | Public — categories |
-| GET | `/api/products` | Public — active products, prices and stock; optional `search` and `category` filters |
-| GET | `/api/products/{product_id}` | Public — product details |
-| POST | `/api/auth/register` | Public — create customer and login account |
-| POST | `/api/auth/login` | Public — authenticate and issue bearer token |
-| POST | `/api/auth/logout` | Authenticated — revoke current session |
-| GET | `/api/me` | Authenticated — retrieve own customer profile |
-| PATCH | `/api/me` | Authenticated — update own profile |
-| GET | `/api/cart` | Authenticated — legacy server-side cart |
-| POST | `/api/cart/items` | Authenticated — legacy cart addition |
-| PATCH | `/api/cart/items/{product_id}` | Authenticated — legacy quantity update |
-| DELETE | `/api/cart/items/{product_id}` | Authenticated — legacy item removal |
-| POST | `/api/checkout/quote` | Authenticated — legacy server-side cart quote |
-| POST | `/api/orders` | Authenticated — legacy server-side cart order |
-| POST | `/api/orders/client-cart` | Authenticated — validate and submit complete browser cart |
-| GET | `/api/my/orders` | Authenticated — own order history |
-| GET | `/api/my/orders/{order_id}` | Authenticated — own order details |
+| GET | / | API root |
+| GET | /api/categories | Retrieve categories |
+| GET | /api/products | Retrieve products |
+| GET | /api/products/{product_id} | Retrieve a specific product |
+| POST | /api/auth/register | Register a customer |
+| POST | /api/auth/login | Authenticate a customer |
+| POST | /api/auth/logout | End an authentication session |
+| GET | /api/me | Retrieve account information |
+| PATCH | /api/me | Update account information |
+| GET | /api/cart | Retrieve shopping cart |
+| POST | /api/cart/items | Add a cart item |
+| PATCH | /api/cart/items/{product_id} | Update a cart item |
+| DELETE | /api/cart/items/{product_id} | Remove a cart item |
+| POST | /api/checkout/quote | Generate an order quote |
+| POST | /api/orders | Create an order |
+| GET | /api/my/orders | Retrieve customer orders |
+| GET | /api/my/orders/{order_id} | Retrieve order details |
 
-See [Backend Documentation](api/README.md) for request examples, setup and deployment.
+For configuration and endpoint details, refer to the
+[Backend Documentation](api/README.md).
+
+## Cloud Infrastructure
+
+| Service | Responsibility |
+|---|---|
+| Render | Flask REST API hosting |
+| Aiven | Managed MySQL database hosting |
+| GitHub | Source code management |
+
+The backend connects to the cloud database using
+environment-based configuration.
+
+Sensitive database configuration is intended to remain
+outside the source code repository.
 
 ## Implementation Status
 
-| Feature | Current source-code status |
-|---|---|
-| Product catalog, photographs and category filtering | Integrated |
-| Registration and email/password login | Integrated |
-| Profile display, editing and sign-out | Integrated in latest account update |
-| Local cart and cached inventory | Integrated; cart update reported working |
-| Checkout review and order submission | Integrated; live order transaction testing pending |
-| Purchase history and individual order details | Integrated in latest account update |
-| Product search | API supports search; frontend search interface not connected |
-| Payment processing | Not implemented |
+| Feature | Backend | Frontend |
+|---|---|---|
+| Product catalog | Implemented | Integrated |
+| Product categories | Implemented | Client-side filtering |
+| Customer registration | Implemented | Integrated |
+| Customer login | Implemented | Interface only |
+| Account management | Implemented | Not integrated |
+| Shopping cart | Implemented | Not integrated |
+| Checkout quote | Implemented | Not integrated |
+| Order creation | Implemented | Not integrated |
+| Order history | Implemented | Not integrated |
+| Product search | Not implemented | Interface only |
+| Payment processing | Not implemented | Disabled |
 
-Status reflects the supplied source packages, not a certification of live deployment or end-to-end operation. Registration, profile changes, order creation, inventory deduction, account isolation and session revocation require live verification.
+The frontend retains the original capstone functionality.
+The existence of a backend endpoint does not imply that
+the corresponding frontend feature is fully integrated.
 
 ## Getting Started
 
-Prerequisites: a modern browser, Python 3 and an internet connection for the hosted API. Clone the repository or extract the project ZIP. From the repository root:
+### Prerequisites
+
+- Modern web browser
+- Python 3
+- Internet connection for API communication
+
+### Obtain the Project
+
+The repository can be cloned through GitHub or
+downloaded as a ZIP archive.
+
+### Run the Frontend
+
+Navigate to the frontend directory:
 
 ```bash
 cd frontend
-python -m http.server 5500
 ```
 
-Open `http://localhost:5500/`. Use the HTTP development server rather than opening HTML files directly with `file://`. The exact frontend origin must be allowed in the API's `FRONTEND_ORIGINS` setting. Use the same origin and browser tab throughout a shopping session.
+Start a local development server:
 
-The backend deployment is maintained separately from this portfolio repository. Backend changes must also be committed to the Render-connected `deli-mart-api` repository and deployed. See [Backend setup](api/README.md) and [Database setup](database/README.md).
+```bash
+python -m http.server 8000
+```
+
+Open the following address in a web browser:
+
+```text
+http://localhost:8000
+```
+
+The deployed backend must be available and configured
+to permit requests from the frontend origin.
+
+### Backend and Database Setup
+
+- [Backend Setup Instructions](api/README.md)
+- [Database Setup Instructions](database/README.md)
 
 ## Development Team
 
@@ -217,22 +302,52 @@ collaboratively by Damani Santiago and Remington Clyatt Woods.
 
 ## Post-Capstone Refinements
 
-Following the original capstone development, Paul Aurele Rene consolidated the project into a structured professional portfolio repository. Subsequent refinements include repository organization, source cleanup, consistent storefront styling, product photography integration, customer account interfaces, cached inventory and local cart logic, transactional client-cart checkout and updated technical documentation.
+Following the original capstone development, Paul Aurele
+Rene consolidated the project into a structured
+professional portfolio repository.
 
-The original team contributions remain credited above.
+Refinements include:
+
+- Repository organization
+- Source code cleanup
+- Homepage visual redesign
+- Dedicated product catalog page
+- Responsive styling
+- Security-oriented frontend cleanup
+- Technical documentation
+- Website screenshots
+
+The original team contributions and application
+functionality are preserved.
 
 ## Security Practices
 
-- Environment-based database configuration and TLS certificate verification.
-- Password hashing, hashed server-side session tokens and seven-day token expiry.
-- Parameterized SQL and authenticated customer-specific profile and order access.
-- Current-password verification for email changes; other sessions revoked after a change.
-- Server-side price and stock validation independent of browser data.
-- Local session cleanup on sign-out and server-side token revocation when reachable.
+- Environment-based database configuration
+- Password hashing
+- Token-based session management
+- Parameterized SQL queries
+- HTTPS API communication
+- Sensitive configuration exclusion
+- Removal of sensitive password logging
+- Disabled payment input fields
 
 ## Project Limitations
 
-DeliMart is an academic project, not a production commercial store. Online payment, shipping fees and taxes, verified email ownership, password recovery, production-grade abuse protection and durable duplicate-order prevention are not implemented. Pending orders are not paid orders. If submission status is uncertain, check order history before retrying. The header search and About/Contact sections remain incomplete. Cached stock is a snapshot and may become stale; a fresh catalog is retrieved on a checkout conflict or new shopping session. The sample seed data uses different category IDs and SKUs from the hosted catalog; align them before using the local sample database with the existing frontend mappings. Final mobile, security and end-to-end testing remain outstanding, including removal of the token-valued uncertain-order marker during session cleanup.
+DeliMart is an academic software development project
+and is not intended for production commercial use.
+
+Several frontend interfaces remain incomplete,
+including customer login, shopping cart management,
+product search, checkout, and order history.
+
+The About and Contact sections remain placeholders.
+
+Payment processing is not implemented.
+Checkout operations do not include shipping or
+tax calculations.
+
+Real payment information should not be entered
+into the application.
 
 ## Academic Information
 
@@ -246,11 +361,17 @@ DeliMart is an academic project, not a production commercial store. Online payme
 
 ## Credits
 
-The original DeliMart logo and branding are retained from the capstone project. The original frontend used HTML5 Boilerplate components distributed under the MIT License. The grocery banner is an AI-generated visual asset from the post-capstone redesign. Product photographs are separate assets; their exact source URLs and license attributions must be verified against the actual files before public release.
+The original DeliMart branding and logo are retained
+from the capstone project.
+
+The frontend stylesheet incorporates HTML5 Boilerplate
+components distributed under the MIT License.
+
+The grocery banner is an AI-generated visual asset
+created during the post-capstone visual refinements.
 
 ## Documentation
 
 - [Frontend Documentation](frontend/README.md)
 - [Backend Documentation](api/README.md)
 - [Database Documentation](database/README.md)
-- [Screenshot Documentation](docs/README.md)
