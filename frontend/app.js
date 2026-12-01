@@ -17,9 +17,11 @@ function dropclick(event) {
   }
 }
 
+let selectedCategory = 'all';
 filterSelection('all');
 
 function filterSelection(c) {
+  selectedCategory = c;
   let x, i;
   x = document.getElementsByClassName("filterDiv");
 
@@ -89,62 +91,150 @@ function closeform() {
 }
 
 async function productfetch() {
-  try {
-    const response = await fetch(
-      'https://deli-mart-api.onrender.com/api/products'
-    );
+  const response = await fetch(
+    'https://deli-mart-api.onrender.com/api/products'
+  );
 
-    if (!response.ok) {
-      throw new Error('Failed to load products');
-    }
-
-    const products = await response.json();
-
-    return products;
-
-  } catch (error) {
-    console.error('Error fetching products:', error);
-    return [];
+  if (!response.ok) {
+    throw new Error(`Product request failed: HTTP ${response.status}`);
   }
+
+  const products = await response.json();
+
+  if (!Array.isArray(products)) {
+    throw new Error('Invalid product response');
+  }
+
+  return products;
 }
 
 const container = document.getElementById('data-container');
 
 const categories = {
-  1: "beverages",
-  2: "snacks",
-  3: "dairy",
-  4: "bakery",
-  5: "frozen_foods",
-  6: "fruits_and_vegetables",
-  7: "meat"
+  1: 'beverages',
+  2: 'snacks',
+  3: 'dairy',
+  4: 'bakery',
+  5: 'frozen_foods',
+  6: 'fruits_and_vegetables',
+  7: 'meat'
 };
 
-if (container) {
-  productfetch().then(products => {
+const productImages = {
+  'PROD-001': 'images/products/bananas.jpg',
+  'PROD-002': 'images/products/apples.jpg',
+  'PROD-003': 'images/products/whole-milk.jpg',
+  'PROD-004': 'images/products/white-bread.jpg',
+  'PROD-005': 'images/products/orange-juice.jpg'
+};
 
-    if (products.length === 0) {
-      container.textContent = 'No products found.';
-      return;
+function createProductImage(product) {
+  const imageBox = document.createElement('div');
+  imageBox.className = 'product-image';
+
+  const sources = [...new Set([
+    product.ImageURL,
+    productImages[product.SKU]
+  ].filter(Boolean))];
+
+  const placeholder = document.createElement('span');
+  placeholder.className = 'product-description';
+  placeholder.textContent = 'Image unavailable';
+
+  if (sources.length === 0) {
+    imageBox.appendChild(placeholder);
+    return imageBox;
+  }
+
+  const image = document.createElement('img');
+  image.alt = product.ProductName;
+  image.loading = 'lazy';
+
+  let sourceIndex = 0;
+
+  image.addEventListener('error', () => {
+    sourceIndex++;
+
+    if (sourceIndex < sources.length) {
+      image.src = sources[sourceIndex];
+    } else {
+      imageBox.replaceChildren(placeholder);
     }
-
-    products.sort(function(a, b) {
-      return a.CategoryID - b.CategoryID;
-    });
-
-    products.forEach(product => {
-      const listitem = document.createElement('div');
-
-      listitem.classList.add('filterDiv');
-      listitem.classList.add(categories[product.CategoryID]);
-
-      listitem.textContent = `${product.ProductName} - $${product.Price}`;
-
-      container.appendChild(listitem);
-    });
-
-    filterSelection("all");
   });
+
+  imageBox.appendChild(image);
+  image.src = sources[sourceIndex];
+
+  return imageBox;
+}
+
+function showCatalogStatus(message) {
+  const status = document.createElement('p');
+  status.className = 'catalog-status';
+  status.textContent = message;
+  status.setAttribute('role', 'status');
+  container.replaceChildren(status);
+}
+
+function createProductCard(product) {
+  const category = categories[product.CategoryID] || 'uncategorized';
+
+  const card = document.createElement('article');
+  card.classList.add('filterDiv', category);
+
+  const imageBox = createProductImage(product);
+
+  const name = document.createElement('h3');
+  name.className = 'product-name';
+  name.textContent = product.ProductName;
+
+  const description = document.createElement('p');
+  description.className = 'product-description';
+  description.textContent = product.Description || '';
+
+  const price = document.createElement('p');
+  price.className = 'product-price';
+  price.textContent = `$${Number(product.Price).toFixed(2)}`;
+
+  if (product.Unit) {
+    const unit = document.createElement('span');
+    unit.className = 'product-unit';
+    unit.textContent = ` / ${product.Unit}`;
+    price.appendChild(unit);
+  }
+
+  card.append(imageBox, name, description, price);
+
+  return card;
+}
+
+if (container) {
+  showCatalogStatus('Loading products...');
+
+  productfetch()
+    .then(products => {
+      if (products.length === 0) {
+        showCatalogStatus('No products found.');
+        return;
+      }
+
+      products.sort((a, b) => a.CategoryID - b.CategoryID);
+
+      container.replaceChildren();
+
+      products.forEach(product => {
+        container.appendChild(createProductCard(product));
+      });
+
+      filterSelection(selectedCategory);
+    })
+    .catch(error => {
+      console.error('Error fetching products:', error);
+
+      showCatalogStatus(
+        'Unable to load products. Refresh the page to try again.'
+      );
+    });
 }
 
 const registration = document.getElementById("registration");

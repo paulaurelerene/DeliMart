@@ -431,3 +431,121 @@
         transition: none;
     }
 }
+
+/* Profile dropdown */
+.list {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 160px;
+    background: #ffffff;
+    border: 1px solid #dce9df;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(6, 45, 35, 0.18);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.dropdown.show {
+    display: block;
+}
+
+.dropdown a {
+    display: block;
+    padding: 14px 18px;
+    color: #062d23;
+    text-decoration: none;
+    text-align: left;
+}
+
+.dropdown a:hover {
+    background: #eaf5ee;
+}
+
+.popup {
+    display: none;
+}
+
+/* Product catalog */
+.products-page .product-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    max-width: 1350px;
+    margin: 0 auto;
+    align-items: stretch;
+}
+
+.products-page .filterDiv {
+    padding: 16px;
+    border-radius: 16px;
+    text-align: left;
+    font-weight: 400;
+    box-shadow: 0 4px 16px rgba(6, 45, 35, 0.07);
+}
+
+.products-page .filterDiv.show {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.product-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #f0f7f2;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.product-placeholder {
+    font-size: 64px;
+    line-height: 1;
+}
+
+.product-name {
+    margin: 0;
+    font-size: 19px;
+    color: #062d23;
+}
+
+.product-description {
+    margin: 0 0 auto;
+    font-size: 14px;
+    color: #52695d;
+}
+
+.product-price {
+    margin: 0;
+    color: #08784d;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.product-unit {
+    font-size: 13px;
+    color: #52695d;
+    font-weight: 400;
+}
+
+.catalog-status {
+    grid-column: 1 / -1;
+    padding: 24px;
+    text-align: center;
+    color: #52695d;
+}
