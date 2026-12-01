@@ -1,222 +1,109 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DeliMart | Cart</title>
+    <title>DeliMart | Shopping Cart</title>
     <link rel="stylesheet" href="style.css">
 </head>
+<body class="cart-page">
+<header class="site-header">
 
-<body>
+        <div class="top-header">
 
-<header>
-    <div id="top-header">
-        <div id="logo">
-            <img alt="Deli-Mart Logo"
-                 height="101"
-                 width="480"
-                 src="D-M-removebg-preview.png">
-        </div>
-    </div>
-</header>
+            <a href="index.html" class="logo">
+                <img src="D-M-removebg-preview.png"
+                     alt="Deli-Mart Logo">
+            </a>
 
-<nav>
-    <ul>
-        <li>
-            <a href="index.html">Home</a>
-        </li>
+            <div class="search">
+                <input type="search"
+                       placeholder="Search..."
+                       aria-label="Search products">
 
-        <li>
-            <a href="index.html#about">About</a>
-        </li>
-
-        <li>
-            <a href="index.html#contact">Contact</a>
-        </li>
-
-        <li>
-            <a href="products.html">Products</a>
-        </li>
-
-        <li class="search">
-            <label>
-                <input type="text" placeholder="Search...">
                 <button type="button">Search</button>
-            </label>
-        </li>
-
-        <li class="profile">
-            <div class="list">
-                <a onclick="list_function2()" class="dropbtn">
-                    Profile
-                </a>
-
-                <div id="drop2" class="dropdown">
-                    <a href="account.html">Account</a>
-                    <a>Purchases</a>
-                </div>
             </div>
-        </li>
 
-        <li class="cart">
-            <a href="cart.html">Cart</a>
-        </li>
-    </ul>
-</nav>
+            <div class="header-actions">
 
-<div class="row">
+                <div class="list">
 
-    <div class="col-75">
+                    <button type="button"
+                            class="dropbtn"
+                            onclick="list_function2()">
+                        Profile &#9662;
+                    </button>
 
-        <div class="info">
-
-            <div class="row">
-
-                <div class="col-50">
-
-                    <h3>Billing Address</h3>
-
-                    <label>
-                        Full Name:
-                        <input type="text"
-                               id="f1"
-                               name="first"
-                               placeholder="John Doe">
-                    </label>
-
-                    <label>
-                        Email:
-                        <input type="email"
-                               id="email"
-                               name="email"
-                               placeholder="john@example.com">
-                    </label>
-
-                    <label>
-                        Address:
-                        <input type="text"
-                               id="adr"
-                               name="address"
-                               placeholder="123 Street">
-                    </label>
-
-                    <label>
-                        City:
-                        <input type="text"
-                               id="city"
-                               name="city"
-                               placeholder="Orlando">
-                    </label>
-
-                    <div class="row">
-
-                        <div class="col-50">
-                            <label>
-                                State:
-                                <input type="text"
-                                       id="state"
-                                       name="state"
-                                       placeholder="FL">
-                            </label>
-                        </div>
-
-                        <div class="col-50">
-                            <label>
-                                Zip:
-                                <input type="text"
-                                       id="zip"
-                                       name="zip"
-                                       placeholder="11111">
-                            </label>
-                        </div>
-
+                    <div id="drop2" class="dropdown">
+                        <a href="account.html">Account</a>
+                        <a href="account.html#purchases" data-account-purchases hidden>Purchases</a>
+                        <button type="button" class="profile-signout" data-signout hidden>Sign Out</button>
                     </div>
 
                 </div>
 
-                <div class="col-50">
-
-                    <h3>Payment</h3>
-
-                    <p>Payment processing is not implemented.</p>
-
-                    <fieldset disabled>
-
-                        <label>Accepted Cards</label>
-
-                        <label>
-                            Name on Card:
-                            <input type="text"
-                                   id="cdname"
-                                   name="cardname"
-                                   placeholder="John Doe">
-                        </label>
-
-                        <label>
-                            Credit Card Number:
-                            <input type="text"
-                                   id="cc"
-                                   name="cardnumber"
-                                   placeholder="1111-2222-3333-4444">
-                        </label>
-
-                        <label>
-                            Exp Month:
-                            <input type="text"
-                                   id="expmonth"
-                                   name="expmonth"
-                                   placeholder="January">
-                        </label>
-
-                        <div class="row">
-
-                            <div class="col-50">
-                                <label>
-                                    Exp Year:
-                                    <input type="text"
-                                           id="expyear"
-                                           name="expyear"
-                                           placeholder="2026">
-                                </label>
-                            </div>
-
-                            <div class="col-50">
-                                <label>
-                                    CVV:
-                                    <input type="text"
-                                           id="cvv"
-                                           name="cvv"
-                                           placeholder="123">
-                                </label>
-                            </div>
-
-                        </div>
-
-                    </fieldset>
-
-                </div>
-
-                <label>
-                    <input type="checkbox"
-                           checked
-                           name="sameaddr">
-                    Shipping address same as billing
-                </label>
-
-                <input type="button"
-                       value="Continue to checkout"
-                       class="checkbtn">
+                <a href="cart.html" class="cart">Cart</a>
 
             </div>
 
         </div>
 
-    </div>
+        <nav class="navbar">
 
-</div>
+            <ul class="nav-links">
 
+                <li><a href="index.html">Home</a></li>
+
+                <li><a href="index.html#about">About</a></li>
+
+                <li><a href="index.html#contact">Contact</a></li>
+
+                <li>
+                    <a href="products.html"
+                       
+                       >Products</a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+<main class="cart-main">
+    <section class="cart-banner"><h1>Shopping Cart</h1><p>Review and manage your grocery items.</p></section>
+    <section class="cart-layout">
+        <div class="cart-items-panel">
+            <h2>Cart Items</h2>
+            <p id="cart-status" class="cart-status" role="status">Loading cart...</p>
+            <div id="cart-items"></div>
+            <a href="account.html" id="cart-signin" class="cart-button" hidden>Sign In</a>
+            <a href="products.html" class="continue-shopping">&larr; Continue Shopping</a>
+        </div>
+        <aside class="order-summary">
+            <h2>Order Summary</h2>
+            <div class="summary-row"><span>Items</span><span id="cart-count">0</span></div>
+            <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">$0.00</span></div>
+            <div class="summary-row"><span>Shipping</span><span>Not calculated</span></div>
+            <div class="summary-row"><span>Tax</span><span>Not calculated</span></div>
+            <hr>
+            <div class="summary-total"><strong>Total</strong><strong id="cart-total">$0.00</strong></div>
+            <form id="checkout-form" method="post" hidden>
+                <div class="checkout-address">
+                    <label for="shipping-address">Shipping Address</label>
+                    <textarea id="shipping-address" name="shipping_address" rows="3" maxlength="255" placeholder="Street address, city, state and ZIP code" autocomplete="street-address" required></textarea>
+                </div>
+            </form>
+            <button type="button" id="checkout-button" class="cart-button" disabled>Review Checkout</button>
+            <p id="checkout-status" class="cart-status" role="status"></p>
+            <p class="checkout-note">No online payment processing.</p>
+        </aside>
+    </section>
+</main>
+<footer class="site-footer">
+    <div class="footer-bottom"><p>&copy; 2026 DeliMart.</p></div>
+</footer>
+<script src="shopping.js"></script>
 <script src="app.js"></script>
-
+<script src="account.js"></script>
 </body>
 </html>

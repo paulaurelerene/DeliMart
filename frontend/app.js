@@ -1,6 +1,8 @@
 
 function list_function2() {
-  document.getElementById("drop2").classList.toggle("show");
+  const dropdown = document.getElementById('drop2');
+  const expanded = dropdown.classList.toggle('show');
+  document.querySelector('.dropbtn').setAttribute('aria-expanded', String(expanded));
 }
 
 function dropclick(event) {
@@ -82,17 +84,10 @@ if (btnContainer) {
   }
 }
 
-function openform() {
-  document.getElementById("form").style.display = "block";
-}
-
-function closeform() {
-  document.getElementById("form").style.display = "none";
-}
-
 async function productfetch() {
   const response = await fetch(
-    'https://deli-mart-api.onrender.com/api/products'
+    'https://deli-mart-api.onrender.com/api/products',
+    { cache: 'no-store' }
   );
 
   if (!response.ok) {
@@ -178,7 +173,6 @@ function showCatalogStatus(message) {
 
 function createProductCard(product) {
   const category = categories[product.CategoryID] || 'uncategorized';
-
   const card = document.createElement('article');
   card.classList.add('filterDiv', category);
 
@@ -203,15 +197,18 @@ function createProductCard(product) {
     price.appendChild(unit);
   }
 
-  card.append(imageBox, name, description, price);
-
+  const stock = document.createElement('p');
+  stock.className = 'product-stock';
+  stock.textContent = stockLimit(product) > 0
+    ? `${stockLimit(product)} available` : 'Out of Stock';
+  card.append(imageBox, name, description, price, stock, createLocalAddButton(product));
   return card;
 }
 
 if (container) {
   showCatalogStatus('Loading products...');
 
-  productfetch()
+  loadShoppingCatalog()
     .then(products => {
       if (products.length === 0) {
         showCatalogStatus('No products found.');
@@ -219,7 +216,6 @@ if (container) {
       }
 
       products.sort((a, b) => a.CategoryID - b.CategoryID);
-
       container.replaceChildren();
 
       products.forEach(product => {
@@ -230,43 +226,83 @@ if (container) {
     })
     .catch(error => {
       console.error('Error fetching products:', error);
-
-      showCatalogStatus(
-        'Unable to load products. Refresh the page to try again.'
-      );
+      showCatalogStatus('Unable to load products. Refresh the page to try again.');
     });
 }
 
-const registration = document.getElementById("registration");
 
+// Customer registration and authentication
+const accountAPI = 'https://deli-mart-api.onrender.com';
+
+function showRegistration() {
+  document.getElementById('login-panel').hidden = true;
+  document.getElementById('register-panel').hidden = false;
+}
+
+function showLogin() {
+  document.getElementById('register-panel').hidden = true;
+  document.getElementById('login-panel').hidden = false;
+}
+
+async function accountRequest(endpoint, data) {
+  const response = await fetch(accountAPI + endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || result.message || 'Request failed.');
+  return result;
+}
+
+const registration = document.getElementById('registration');
 if (registration) {
-  registration.addEventListener("submit", async function(event) {
+  registration.addEventListener('submit', async event => {
     event.preventDefault();
-
-    const users = {
-      email: document.getElementById("email").value,
-      username: document.getElementById("username").value,
-      password: document.getElementById("password").value
-    };
-
+    const data = Object.fromEntries(new FormData(registration));
+    if (data.password !== data.confirm_password) {
+      alert('Passwords do not match.');
+      return;
+    }
+    for (const key of ['first_name', 'last_name', 'email', 'phone', 'address', 'city', 'state', 'zip']) {
+      data[key] = data[key].trim();
+      if (!data[key]) { alert('All customer information fields are required.'); return; }
+    }
+    const button = registration.querySelector('button[type="submit"]');
+    button.disabled = true;
     try {
-      const response = await fetch(
-        "https://deli-mart-api.onrender.com/api/auth/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(users)
-        }
-      );
-
-      const result = await response.json();
-      alert(result.message);
-
+      const result = await accountRequest('/api/auth/register', data);
+      alert(result.message || 'Account created successfully.');
+      registration.reset();
+      showLogin();
+      document.getElementById('login-email').value = data.email;
     } catch (error) {
-      console.error("Registration error:", error);
-      alert("Could not complete");
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+const loginForm = document.getElementById('login-form');
+if (loginForm) {
+  loginForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(loginForm));
+    const button = loginForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const result = await accountRequest('/api/auth/login', data);
+      if (!result.token) throw new Error('Login token was not received.');
+      startShoppingSession(result.token);
+      try { await loadShoppingCatalog(); }
+      catch (error) { console.error('Initial inventory loading failed:', error); }
+      if (location.hash === '#purchases') location.reload();
+      else window.location.href = 'products.html';
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
     }
   });
 }
